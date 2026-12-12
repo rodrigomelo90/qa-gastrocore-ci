@@ -1,5 +1,5 @@
-[![QA Playwright E2E](https://github.com/rodrigomelo90/qa-gastrocore-ci/actions/workflows/qa-e2e.yml/badge.svg)](https://github.com/rodrigomelo90/qa-gastrocore-ci/actions/workflows/qa-e2e.yml)
-
 # QA GastroCore CI
 
-A esteira de Integração Contínua executa automaticamente os testes E2E em Playwright contra o ambiente público do GastroCore Lab a cada `push` ou `pull_request` na `main`, em execução noturna agendada e sob demanda via `workflow_dispatch`. Para evitar execuções obsoletas e travamentos, o workflow aplica `concurrency` com cancelamento automático, `timeout-minutes` no job e `fail-fast: false` na matriz de navegadores. Em qualquer desfecho (`if: always()`), publica o relatório HTML em `playwright-report/` por 7 dias e registra o resumo da execução no Job Summary.
+[![QA Playwright E2E](https://github.com/rodrigomelo90/qa-gastrocore-ci/actions/workflows/qa-e2e.yml/badge.svg)](https://github.com/rodrigomelo90/qa-gastrocore-ci/actions/workflows/qa-e2e.yml)
+
+Esteira de Integração Contínua (CI) com **GitHub Actions** e **Playwright** para executar testes E2E automatizados contra o ambiente público do GastroCore Lab (`https://lab.gastrocore.cesic.com.br`). Os testes são disparados automaticamente em `push` e `pull_request` na branch `main` ou manualmente via `workflow_dispatch` (com escolha de navegador), aplicando `concurrency` para cancelar execuções redundantes, `timeout-minutes` para evitar travamentos, `retries` no ambiente de CI e publicação obrigatória (`if: always()`) do relatório HTML e evidências de falha nos Artifacts por 7 dias.
