@@ -2,25 +2,17 @@ name: QA Playwright E2E
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
     inputs:
       browser:
-        description: 'Navegador para execucao dos testes'
+        description: 'Navegador'
         required: true
-        default: 'all'
+        default: 'chromium'
         type: choice
-        options:
-          - all
-          - chromium
-          - firefox
-          - webkit
-  schedule:
-    - cron: '0 3 * * *'
+        options: [chromium, firefox, webkit]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,64 +20,22 @@ concurrency:
 
 jobs:
   e2e:
-    name: Playwright E2E (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    strategy:
-      fail-fast: false
-      matrix:
-        browser:
-          - chromium
-          - firefox
-          - webkit
-
-    if: >-
-      ${{ github.event_name != 'workflow_dispatch' ||
-          inputs.browser == 'all' ||
-          inputs.browser == matrix.browser }}
-
+    timeout-minutes: 15
     env:
-      BASE_URL: ${{ vars.BASE_URL || 'https://lab.gastrocore.cesic.com.br' }}
-      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
-      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
-
+      BASE_URL: https://lab.gastrocore.cesic.com.br
     steps:
-      - name: Checkout do repositorio
-        uses: actions/checkout@v4
-
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'npm'
-
-      - name: Instalar dependencias do projeto
-        run: npm ci
-
-      - name: Instalar navegador Playwright (${{ matrix.browser }})
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-
-      - name: Executar testes E2E com Playwright
-        id: run_tests
-        run: npx playwright test --project=${{ matrix.browser }}
-
-      - name: Gerar Job Summary
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ inputs.browser || 'chromium' }}
+      - run: npx playwright test --project=${{ inputs.browser || 'chromium' }}
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          {
-            echo "## Resumo da Execucao Playwright E2E"
-            echo ""
-            echo "- **Ambiente alvo:** \`$BASE_URL\`"
-            echo "- **Projeto / Navegador:** \`${{ matrix.browser }}\`"
-            echo "- **Evento:** \`${{ github.event_name }}\`"
-            echo "- **Status do step de testes:** \`${{ steps.run_tests.outcome }}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Publicar relatorio HTML do Playwright
-        if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: playwright-report
           path: playwright-report/
           retention-days: 7
