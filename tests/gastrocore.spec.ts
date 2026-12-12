@@ -18,8 +18,7 @@ test.describe('GastroCore Lab - Smoke & E2E', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    // Falha proposital para validar evidencias (relatorio e screenshot) no CI
-    await expect(page).toHaveTitle('Titulo Inexistente Para Teste CI');
+    await expect(page).toHaveTitle(/.+/);
 
     const interactiveElements = page.locator(
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])'
